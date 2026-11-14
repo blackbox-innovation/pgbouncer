@@ -1,24 +1,36 @@
+# syntax=docker/dockerfile:1
 # Blackbox PgBouncer Base Image
 # Connection pooler for PostgreSQL with Docker Secrets support
-ARG PGBOUNCER_VERSION=1.23.1
+ARG PGBOUNCER_VERSION=1.26.1
+# Exact PGDG package. PGDG drops superseded builds, so a stale pin fails the build instead of drifting.
+ARG PGBOUNCER_PACKAGE_VERSION=1.26.1-1.pgdg12+1
 
 FROM debian:bookworm-slim
 
 ARG PGBOUNCER_VERSION
+ARG PGBOUNCER_PACKAGE_VERSION
 
 # Create blackbox user (uid:gid 900:900, consistent with other Blackbox images)
 RUN groupadd -g 900 blackbox && \
     useradd -u 900 -g blackbox -s /bin/bash -m blackbox
 
-# Install PgBouncer and dependencies
-RUN apt-get update && apt-get install -y --no-install-recommends \
-    pgbouncer \
+# PGDG signing key (fingerprint B97B0AFCAA1A47F044F244A07FCC7D46ACCC4CF8), pinned by checksum
+ADD --chmod=644 --checksum=sha256:0144068502a1eddd2a0280ede10ef607d1ec592ce819940991203941564e8e76 \
+    https://www.postgresql.org/media/keys/ACCC4CF8.asc /usr/share/keyrings/pgdg.asc
+
+# Install PgBouncer from PGDG (Debian bookworm only ships 1.18) and dependencies
+RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates \
+    && echo "deb [signed-by=/usr/share/keyrings/pgdg.asc] https://apt.postgresql.org/pub/repos/apt bookworm-pgdg main" \
+        > /etc/apt/sources.list.d/pgdg.list \
+    && apt-get update && apt-get install -y --no-install-recommends \
+    pgbouncer="${PGBOUNCER_PACKAGE_VERSION}" \
     postgresql-client \
     ca-certificates \
     libnss-wrapper \
     tzdata \
     && apt-get clean \
-    && rm -rf /var/lib/apt/lists/*
+    && rm -rf /var/lib/apt/lists/* \
+    && pgbouncer --version | head -n1 | grep -qx "PgBouncer ${PGBOUNCER_VERSION}"
 
 # Set timezone to Berlin
 ENV TZ=Europe/Berlin

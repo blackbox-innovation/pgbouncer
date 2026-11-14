@@ -61,8 +61,6 @@ jobs:
           labels: ${{ steps.meta.outputs.labels }}
           cache-from: type=gha
           cache-to: type=gha,mode=max
-          build-args: |
-            PGBOUNCER_VERSION=1.23.1
 
       - name: Scan image for vulnerabilities
         if: github.event_name != 'pull_request'
