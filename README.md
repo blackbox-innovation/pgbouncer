@@ -7,7 +7,7 @@ Connection pooler for PostgreSQL with Docker Secrets support.
 ```yaml
 services:
   pgbouncer:
-    image: ghcr.io/blackbox-innovation/pgbouncer:1.23
+    image: ghcr.io/blackbox-innovation/pgbouncer:1.26.1-1
     environment:
       POSTGRESQL_HOST: postgres
       POSTGRESQL_PASSWORD: secret
@@ -22,7 +22,7 @@ Use `_FILE` suffix to read values from mounted secrets:
 ```yaml
 services:
   pgbouncer:
-    image: ghcr.io/blackbox-innovation/pgbouncer:1.23
+    image: ghcr.io/blackbox-innovation/pgbouncer:1.26.1-1
     environment:
       POSTGRESQL_HOST_FILE: /run/secrets/pg_host
       POSTGRESQL_PORT_FILE: /run/secrets/pg_port
@@ -167,7 +167,7 @@ volumes:
 ```yaml
 services:
   pgbouncer:
-    image: ghcr.io/blackbox-innovation/pgbouncer:1.23
+    image: ghcr.io/blackbox-innovation/pgbouncer:1.26.1-1
     environment:
       POSTGRESQL_HOST: postgres
       POSTGRESQL_PASSWORD: secret
@@ -213,10 +213,18 @@ Commands: `SHOW POOLS;`, `SHOW CLIENTS;`, `SHOW SERVERS;`, `SHOW STATS;`, `RELOA
 - Config files are created with `600` permissions
 - Container runs as non-root user (uid 900)
 
+## Image Tags
+
+Pin `ghcr.io/blackbox-innovation/pgbouncer:<pgbouncer-version>-<build>`, e.g. `1.26.1-1`.
+Pushing the git tag `v1.26.1-1` builds exactly that tag, nothing else. A rebuild of the
+same pgbouncer version gets the next build number (`v1.26.1-2`), tags are never reused.
+`main` and `sha-*` come from branch pushes. `1.23`, `1` and `latest` are legacy
+(Debian pgbouncer 1.18) and are no longer updated.
+
 ## Container Details
 
 - **Base**: `debian:bookworm-slim`
-- **PgBouncer**: 1.18.x (Debian bookworm package)
+- **PgBouncer**: 1.26.1 (PGDG package, pinned in the Dockerfile)
 - **User**: `blackbox` (uid:gid 900:900)
 - **Timezone**: Europe/Berlin
 - **Config dir**: `/opt/blackbox/pgbouncer/conf/`
